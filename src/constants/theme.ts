@@ -1,26 +1,21 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
- */
-
 import '@/global.css';
 
 import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#ffffff',
-    background: '#080d14',
-    backgroundElement: '#1a2a3a',
-    backgroundSelected: '#0f1a24',
-    textSecondary: '#8a9ab0',
+    text: '#191c1d',
+    background: '#f8f9fa',
+    backgroundElement: '#ffffff',
+    backgroundSelected: '#d8e2ff',
+    textSecondary: '#717786',
   },
   dark: {
-    text: '#ffffff',
-    background: '#080d14',
-    backgroundElement: '#1a2a3a',
-    backgroundSelected: '#0f1a24',
-    textSecondary: '#8a9ab0',
+    text: '#f7fbff',
+    background: '#0b1118',
+    backgroundElement: '#131b24',
+    backgroundSelected: '#1d2733',
+    textSecondary: '#b9c3d0',
   },
 } as const;
 
@@ -28,13 +23,9 @@ export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: 'ui-monospace',
   },
   default: {
@@ -61,5 +52,5 @@ export const Spacing = {
   six: 64,
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+export const BottomTabInset = Platform.select({ ios: 56, android: 86, web: 88 }) ?? 0;
+export const MaxContentWidth = 920;

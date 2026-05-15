@@ -1,29 +1,34 @@
-﻿# Snow Social Agent Notes
+# Snow Social Agent Notes
 
 ## 项目定位
 
-Snow Social 是一个 Expo + React Native + Expo Router 的滑雪社交 MVP。第一版围绕熟人邀请制滑雪出行协作，核心功能是：
+Snow Social 是一个 Expo + React Native + Expo Router 的滑雪社交 MVP。当前版本已经从最初的熟人邀请制拼车/拼房工具，扩展成更偏高端户外社区的产品原型：
 
-- 发布和发现拼车/拼房帖子。
-- 通过帖子成员关系和邀请码加入行程。
-- 在帖子内用留言确认集合时间、装备空间、入住安排等轻量协作信息。
-- 为行程创建独立 AA 账本，记录费用、平均分摊并生成结算记录。
-- 支持 Apple / Google 作为 Supabase OAuth 登录入口，微信登录放到第二阶段。
+- 首页信息流：滑雪生活方式内容、热门话题、雪场/装备/攻略/视频分类、推荐 Feed。
+- 发现页：雪况、目的地、装备、路线、教学等内容入口。
+- 发布页：模拟上传图片/视频、填写内容、装备标签。
+- 消息页：私信与通知中心的静态原型。
+- 我的主页：户外身份主页、统计数据、内容网格和 Supabase OAuth 登录入口。
+- 详情页：雪场详情、缆车状态、地图/路线推荐和用户评价。
+- 装备商城：高端装备分类和精选商品展示。
+- 旧版协作能力仍保留在数据层和部分页面：拼车/拼房帖子、帖子留言、邀请码、独立 AA 账本。
 
-MVP 明确不做：地图路线、支付收款、公开陌生人匹配、举报审核、微信群外链、完整实时群聊。
+MVP 仍然不做：真实支付收款、地图路线导航、公开陌生人匹配审核、完整实时聊天、真实商城下单、真实雪场数据接入。
 
 ## 技术栈
 
 - Expo 55（~55.0.23），React 19.2.0，React Native 0.83.6。
 - Expo Router（~55.0.14），入口为 `expo-router/entry`。
-- TypeScript 严格模式（tsconfig 继承 `expo/tsconfig.base`）。
-- Supabase JS v2（^2.105.3），配置从 `app.config.js` 的 `extra.supabaseUrl` 和 `extra.supabaseAnonKey` 注入，环境变量为 `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_ANON_KEY`。
+- TypeScript 严格模式（`tsconfig.json` 继承 `expo/tsconfig.base`）。
+- Supabase JS v2（^2.105.3），配置从 `app.config.js` 的 `extra.supabaseUrl` 和 `extra.supabaseAnonKey` 注入。
+- 环境变量：`EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_ANON_KEY`。
 - 本地状态目前由 React Context + seed 数据驱动，主要在 `src/data/app-store.tsx`。
-- 路径别名：`@/*` → `./src/*`，`@/assets/*` → `./assets/*`（见 `tsconfig.json`）。
-- 原生端 Tabs 使用 `expo-router/unstable-native-tabs` 的 `NativeTabs`（`src/components/app-tabs.tsx`）。
-- Web 端使用 `@react-navigation/bottom-tabs` 自定义 tabs（`src/components/app-tabs.web.tsx`）。
+- 静态产品内容集中在 `src/data/product-design.ts`。
+- 路径别名：`@/*` -> `./src/*`，`@/assets/*` -> `./assets/*`。
+- 原生端 tabs 使用 `expo-router/unstable-native-tabs` 的 `NativeTabs`。
+- Web 端 tabs 使用 `expo-router/ui` 的 `Tabs` / `TabList` / `TabTrigger` / `TabSlot`。
 - `app.json` 中启用了 `typedRoutes` 和 `reactCompiler` 实验特性。
-- 关键依赖：`expo-glass-effect`（~55.0.11）、`react-native-reanimated` 4.2.1、`react-native-safe-area-context`、`@react-native-async-storage/async-storage`。
+- 关键依赖：`expo-image`、`expo-glass-effect`、`expo-auth-session`、`expo-web-browser`、`react-native-reanimated`、`react-native-safe-area-context`、`@react-native-async-storage/async-storage`。
 
 ## 常用命令
 
@@ -34,74 +39,99 @@ MVP 明确不做：地图路线、支付收款、公开陌生人匹配、举报�
 - iOS：`npm run ios`
 - Lint：`npm run lint`
 
-不要随意运行 `npm run reset-project`，它是模板重置脚本，可能移动/改写 starter 目录结构。
+不要随意运行 `npm run reset-project`，它是模板重置脚本，可能移动或改写 starter 目录结构。
 
 ## 目录导航
 
 ### 页面（src/app）
-- `src/app/_layout.tsx`：挂载主题（`@react-navigation/native`）、`AppStoreProvider`、启动动画（`AnimatedSplashOverlay`）和标签导航（`AppTabs`）。
-- `src/app/index.tsx`：发现页。筛选拼车/拼房帖子，展开帖子协作区，加入/退出帖子，生成邀请，发布留言，发布新帖子。
-- `src/app/my-posts.tsx`：我的帖子页。展示当前用户已加入的帖子和邀请码。
+
+- `src/app/_layout.tsx`：挂载 `ThemeProvider`、`AppStoreProvider`、启动动画 `AnimatedSplashOverlay` 和 `AppTabs`。
+- `src/app/index.tsx`：首页信息流。包含 hero、分类导航（雪场/装备/攻略/视频）、热门话题、推荐 Feed、雪场推荐。
+- `src/app/discover.tsx`：发现页。展示搜索、话题、今日雪况、热门目的地和装备推荐。
+- `src/app/create.tsx`：发布页。模拟媒体上传、内容输入、内容标签、装备标签。
+- `src/app/messages.tsx`：消息页。展示私信列表和通知中心。
+- `src/app/profile.tsx`：我的主页。展示头像封面、统计、Apple/Google Supabase OAuth 登录入口、个人发布内容。
+- `src/app/resort-detail.tsx`：雪场详情页。展示 Mammoth Mountain 雪况、缆车开放、地图路线和用户评价。
+- `src/app/shop.tsx`：装备商城页。展示装备分类和精选装备卡片。
+- `src/app/settings.tsx`：设置页。展示通用、账户安全、关于等静态设置项。
+- `src/app/my-posts.tsx`：旧版我的帖子页。展示当前用户已加入的拼车/拼房帖子和邀请码。
 - `src/app/ledgers.tsx`：独立 AA 账本页。展示账本、余额、费用、结算，支持新增费用和创建账本。
-- `src/app/profile.tsx`：我的页面。展示个人资料、登录状态、Apple/Google 登录按钮和 MVP 边界说明。
 
 ### 组件（src/components）
-- `src/components/mvp-ui.tsx`：MVP 共用 UI 组件与配色，包括 `Screen`、`Header`、`Card`、`Pill`、`Button`、`Field`、`EmptyState`、`textStyles`、`palette`。
-- `src/components/app-tabs.tsx`：原生端 NativeTabs（`expo-router/unstable-native-tabs`），四个标签：发现、我的帖子、账本、我的。
-- `src/components/app-tabs.web.tsx`：Web 端自定义 tabs（`@react-navigation/bottom-tabs`）。
+
+- `src/components/mvp-ui.tsx`：当前主要 UI 组件库和配色，包含 `Screen`、`Header`、`Card`、`MediaCard`、`HeroCard`、`Pill`、`Button`、`Field`、`ChipRow`、`Stat`、`ListItem`、`QuickLink`、`EmptyState`、`textStyles`、`palette`、`images`。
+- `src/components/app-tabs.tsx`：原生端 NativeTabs。当前主 tabs：`index`、`discover`、`create`、`messages`、`profile`。
+- `src/components/app-tabs.web.tsx`：Web 端自定义底部 tabs，使用胶囊式浮动导航。
 - `src/components/animated-icon.tsx`：原生端启动动画叠加层。
 - `src/components/animated-icon.web.tsx`：Web 端启动动画。
-- `src/components/themed-text.tsx`：带主题的颜色自适应 Text 组件。
-- `src/components/themed-view.tsx`：带主题的颜色自适应 View 组件。
-- `src/components/web-badge.tsx`：Web 端 Expo 标识徽章组件。
-- `src/components/external-link.tsx`：外部链接组件。
-- `src/components/hint-row.tsx`：提示行组件。
-- `src/components/ui/collapsible.tsx`：可折叠 UI 组件。
-
-### Hooks（src/hooks）
-- `src/hooks/use-color-scheme.ts` / `.web.ts`：原生/Web 端颜色方案 Hook。
-- `src/hooks/use-theme.ts`：主题 Hook（基于 `@react-navigation/native` 的 `useTheme`）。
-
-### 常量与样式（src/constants）
-- `src/constants/theme.ts`：定义 `Colors`（light/dark 配色）、`Fonts`（平台字体映射）、`Spacing`、`BottomTabInset`、`MaxContentWidth`。
-- `src/global.css`：Web 端 CSS 自定义属性（`--font-display`、`--font-mono`、`--font-rounded`、`--font-serif`）。
+- `src/components/themed-text.tsx` / `themed-view.tsx`：主题自适应基础组件。
+- `src/components/web-badge.tsx`、`external-link.tsx`、`hint-row.tsx`、`ui/collapsible.tsx`：Expo starter 保留组件。
 
 ### 数据层
-- `src/data/seed.ts`：演示数据（当前用户 `u-tai`，4 个 profiles，3 个 posts，6 条 postMembers，1 条 invite，3 条 comments，2 个 ledgers，5 条 ledgerMembers，2 条 expenses，3 条 settlements）。
-- `src/data/app-store.tsx`：本地 store（React Context + useState），包含所有查询方法和写入方法。
+
+- `src/data/product-design.ts`：社区化产品静态内容，包括 `feedPosts`、`resorts`、`topics`、`gear`、`notifications`、`conversations`。
+- `src/data/seed.ts`：旧版协作数据。当前用户 `u-tai`，4 个 profiles，3 个 posts，6 条 postMembers，1 条 invite，3 条 comments，2 个 ledgers，5 条 ledgerMembers，2 条 expenses，3 条 settlements。
+- `src/data/app-store.tsx`：本地 store（React Context + useState），包含旧版帖子/账本的查询与写入方法。
 
 ### 类型
-- `src/types/domain.ts`：领域类型定义（`Profile`、`Post`、`PostMember`、`PostInvite`、`PostComment`、`Ledger`、`LedgerMember`、`Expense`、`Settlement`）和枚举（`PostType`、`PostStatus`、`MemberRole`）。
+
+- `src/types/domain.ts`：旧版协作领域类型定义：`Profile`、`Post`、`PostMember`、`PostInvite`、`PostComment`、`Ledger`、`LedgerMember`、`Expense`、`Settlement`。
 - `src/types/css-modules.d.ts`：CSS Modules 类型声明。
 
+### Hooks 与常量
+
+- `src/hooks/use-color-scheme.ts` / `.web.ts`：原生/Web 端颜色方案 Hook。
+- `src/hooks/use-theme.ts`：基于 `@react-navigation/native` 的主题 Hook。
+- `src/constants/theme.ts`：定义 `Colors`、`Fonts`、`Spacing`、`BottomTabInset`、`MaxContentWidth`。
+- `src/global.css`：Web 端字体 CSS 自定义属性。
+
 ### Supabase
-- `src/lib/supabase.ts`：Supabase client 和演示模式判断（`hasSupabaseConfig`）。认证存储：原生端用 AsyncStorage，Web SSR 端用内存存储，Web 客户端用 AsyncStorage。
+
+- `src/lib/supabase.ts`：Supabase client 和演示模式判断 `hasSupabaseConfig`。认证存储：原生端用 AsyncStorage，Web SSR 端用内存存储，Web 客户端用 AsyncStorage。
 - `supabase/schema.sql`：数据库 schema、RLS policy、realtime publication。
+- `.env.example`：Supabase 环境变量示例。
 
-### 配置
-- `app.json`：Expo 配置。包含 scheme（`snowsocial`）、图标、Splash Screen、Supabase extra 占位符（`$EXPO_PUBLIC_SUPABASE_URL`）等。
-- `app.config.js`：运行时配置，从 `process.env` 注入 Supabase 环境变量。
-- `.env.example`：Supabase 环境变量示例（`EXPO_PUBLIC_SUPABASE_URL`、`EXPO_PUBLIC_SUPABASE_ANON_KEY`）。
-- `tsconfig.json`：继承 `expo/tsconfig.base`，开启 strict，配置路径别名。
+## 当前导航状态
 
-## 当前数据和"对话"内容
+当前实际底部主导航为：
 
-项目里没有独立的完整群聊模块；当前对话能力是帖子留言 `postComments`，用于行程协作。
+- 首页：`/`
+- 发现：`/discover`
+- 发布：`/create`
+- 消息：`/messages`
+- 我的：`/profile`
 
-现有留言 seed：
+以下页面存在但不是主 tabs：
 
-- `post-carpool-1`：Mika 留言「我可以带一副备用雪镜，后排放板包够吗？」
-- `post-carpool-1`：Tai 回复「够，板包放后备箱。我们提前一天确认油费估算。」
-- `post-lodging-1`：Lina 留言「房东说可以晚一点 check-in，大家周五下班后到也可以。」
+- `/resort-detail`
+- `/shop`
+- `/settings`
+- `/my-posts`
+- `/ledgers`
 
-当前用户（`currentUserId = 'u-tai'`）加入了：Mammoth 拼车（owner）、Tahoe cabin 拼房（member）、但未加入 Big Bear 拼车。
+注意：原生端 `app-tabs.tsx` 的中文 label 在文件里看起来有编码异常风险，如果继续维护 tab 文案，优先检查编辑器编码并保持 UTF-8。
+
+## 当前数据和功能细节
+
+项目里没有真实完整群聊模块。当前对话能力分两类：
+
+- 新版消息页：`src/app/messages.tsx` 读取 `src/data/product-design.ts` 中的静态 `conversations` / `notifications`。
+- 旧版帖子留言：`postComments` 用于拼车/拼房行程协作。
+
+现有旧版留言 seed：
+
+- `post-carpool-1`：Mika 留言“我可以带一副备用雪镜，后排放板包够吗？”
+- `post-carpool-1`：Tai 回复“够，板包放后备箱。我们提前一天确认油费估算。”
+- `post-lodging-1`：Lina 留言“房东说可以晚一点 check-in，大家周五下班后到也可以。”
+
+当前用户（`currentUserId = 'u-tai'`）加入了 Mammoth 拼车（owner）和 Tahoe cabin 拼房（member），未加入 Big Bear 拼车。
 
 AppStore 写入方法行为细节：
 
-- `createPost(input)`：同时创建帖子和一条 owner 型的 `PostMember` 记录。
-- `joinPost(postId)`：幂等（不会重复加入）。当前用户不会自动升级为 owner。
+- `createPost(input)`：同时创建帖子和一条 owner 型 `PostMember` 记录。
+- `joinPost(postId)`：幂等，不会重复加入；当前用户不会自动升级为 owner。
 - `leavePost(postId)`：当前用户只能退出非 owner 成员关系。
-- `createInvite(postId)`：生成一条邀请码（格式 `帖子ID后4位大写-4位随机数字`，7 天过期）。
+- `createInvite(postId)`：生成 7 天过期邀请码，格式为 `帖子ID后4位大写-4位随机数字`。
 - `addComment(postId, content)`：空留言会被忽略。
 - `createLedger(input)`：创建账本，并自动把当前用户加入为账本成员。
 - `addExpense(input)`：新增费用，并按参与人平均分摊生成结算。
@@ -119,23 +149,24 @@ AppStore 写入方法行为细节：
 - RLS：成员只能读自己参与的帖子/账本相关内容；创建者管理帖子、邀请、账本成员；账本成员可管理结算。
 - Realtime publication：`post_comments`、`post_members`、`expenses`、`settlements`。
 
-前端类型 vs SQL schema 差异注意：
-- SQL 有 `public.expense_splits` 表（expense_id, profile_id, amount），前端 `domain.ts` 中未定义该类型。接 Supabase 时需要补全。
-- SQL 的 `ledgers` 表 `linked_post_ids` 类型为 `uuid[]`，前端定义为 `string[]`。
+前端类型 vs SQL schema 差异：
+
+- SQL 有 `public.expense_splits` 表，前端 `domain.ts` 中未定义该类型。
+- SQL 的 `ledgers.linked_post_ids` 类型为 `uuid[]`，前端定义为 `string[]`。
 - SQL 的 `expenses.amount` 和 `settlements.amount` 使用 `numeric(12,2)`，前端为 `number`。
 
 前端目前尚未把本地 store 替换为 Supabase CRUD；实现时要先保持本地类型和 SQL schema 对齐。
 
 ## UI 和产品风格
 
-- 当前 UI 是安静、实用的移动优先 MVP：白色卡片、8px 圆角、frost/teal/coral/gold 小标签。
-- 配色定义在 `src/components/mvp-ui.tsx` 的 `palette` 对象：ink `#172126`、muted `#62717a`、line `#d7e0e3`、surface `#ffffff`、background `#f4f7f8`、frost `#e8f4f6`、teal `#087f8c`、pine `#135947`、coral `#d95d39`、gold `#b8860b`。
-- 不要把简单工具页改成营销落地页。
-- 表单、按钮、标签尽量复用 `src/components/mvp-ui.tsx`。
-- 文案以中文为主，产品名和少量英文 eyebrow 可保留。
-- 地点仍是文字字段，MVP 不接地图。
-- 帖子类型目前只支持 `carpool` 和 `lodging`。
-- 导航使用 `@react-navigation/native` 的 `ThemeProvider`，支持 light/dark 自动切换。
+- 当前 UI 是移动优先、高端户外社区风格：白色/浅灰背景、蓝色主色、大图媒体卡、圆角较大。
+- 配色定义在 `src/components/mvp-ui.tsx` 的 `palette` 对象。当前主色包括 `primary #0058bc`、`primaryBright #0070eb`、`primarySoft #d8e2ff`、`coral #db3237`、`mint #00837c`、`ink #191c1d`。
+- 图片资源目前主要是 `mvp-ui.tsx` 中的 Unsplash URL：`hero`、`powder`、`resort`、`gear`、`lodge`、`trail`、`profile`、`map`。
+- 新页面应优先复用 `src/components/mvp-ui.tsx`，保持 `Screen`、`Card`、`MediaCard`、`Pill`、`SectionTitle` 等一致性。
+- 中文文案为主，产品名、英文 eyebrow 和少量内容分类可保留英文。
+- 不要把当前 App 改成营销落地页；它应该打开就是可浏览的产品体验。
+- 如果继续扩展社区 Feed，优先把静态 `product-design.ts` 迁移成结构化类型，而不是在页面里散落硬编码。
+- 如果继续扩展旧版拼车/拼房能力，需要注意主导航当前没有直接暴露 `/my-posts` 和 `/ledgers`。
 
 ## 开发约束
 
@@ -151,7 +182,8 @@ AppStore 写入方法行为细节：
 ## 后续开发建议
 
 - 如果接 Supabase，先实现 profile/session 同步，再逐步迁移 posts、comments、ledgers。
+- 如果要把新版社区数据落库，先为 feed、media、resorts、gear、notifications、conversations 设计单独类型和表，不要强行塞进旧版 `posts`。
+- 如果做真实消息，明确区分“私信/通知”和“帖子留言”，再设计实时订阅。
 - 如果做邀请加入，补齐邀请码输入和过期/使用次数校验。
 - 如果增强账本，优先处理结算净额抵消、尾差、币种展示和成员变更。
-- 如果扩展留言，优先做帖子内实时留言订阅，而不是完整群聊。
 - 如果上线前做安全审查，重点检查 RLS policy 是否覆盖 insert/update/delete 的所有路径。
