@@ -143,7 +143,7 @@ function PostCard({ post, expanded, onToggle }: { post: Post; expanded: boolean;
     <Pressable onPress={onToggle}>
       <Card>
         <View style={styles.rowBetween}>
-          <Pill tone={post.type === 'carpool' ? 'teal' : 'coral'}>{postTypeLabel[post.type]}</Pill>
+          <Pill tone={post.type === 'carpool' ? 'blue' : 'coral'}>{postTypeLabel[post.type]}</Pill>
           <Text style={textStyles.meta}>{spotsLeft} 个空位</Text>
         </View>
         <Text style={textStyles.h2}>{post.title}</Text>
@@ -160,29 +160,35 @@ function PostCard({ post, expanded, onToggle }: { post: Post; expanded: boolean;
 
 const styles = StyleSheet.create({
   segment: {
-    backgroundColor: '#e8eef0',
-    borderRadius: 8,
+    backgroundColor: palette.frost,
+    borderRadius: 10,
     flexDirection: 'row',
-    gap: 4,
-    padding: 4,
+    gap: 6,
+    padding: 5,
+    borderWidth: 1,
+    borderColor: palette.rim,
   },
   segmentItem: {
     alignItems: 'center',
-    borderRadius: 6,
+    borderRadius: 8,
     flex: 1,
-    minHeight: 38,
+    minHeight: 40,
     justifyContent: 'center',
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
   },
   segmentItemActive: {
-    backgroundColor: '#ffffff',
+    backgroundColor: palette.slate,
+    borderWidth: 1,
+    borderColor: palette.rim,
   },
   segmentText: {
     color: palette.muted,
     fontWeight: '800',
+    fontSize: 13,
+    letterSpacing: 0.3,
   },
   segmentTextActive: {
-    color: palette.ink,
+    color: palette.ice,
   },
   rowBetween: {
     alignItems: 'center',
@@ -197,26 +203,33 @@ const styles = StyleSheet.create({
   },
   actions: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 12,
   },
   divider: {
-    backgroundColor: palette.line,
+    backgroundColor: palette.rim,
     height: 1,
+    marginVertical: 4,
   },
   comment: {
-    backgroundColor: '#f7fafb',
-    borderRadius: 8,
-    gap: 4,
-    padding: 10,
+    backgroundColor: palette.frost,
+    borderRadius: 10,
+    gap: 6,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: palette.rim,
   },
   commentAuthor: {
-    color: palette.ink,
-    fontSize: 13,
-    fontWeight: '800',
-  },
-  openHint: {
-    color: palette.teal,
+    color: palette.ice,
     fontSize: 12,
     fontWeight: '800',
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
+  },
+  openHint: {
+    color: palette.aurora,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
   },
 });

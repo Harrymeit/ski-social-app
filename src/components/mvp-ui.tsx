@@ -4,26 +4,73 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { BottomTabInset } from '@/constants/theme';
 
+/* ── Alpine Frost Palette ── */
 export const palette = {
-  ink: '#172126',
-  muted: '#62717a',
-  line: '#d7e0e3',
-  surface: '#ffffff',
-  background: '#f4f7f8',
-  frost: '#e8f4f6',
-  teal: '#087f8c',
-  pine: '#135947',
-  coral: '#d95d39',
-  gold: '#b8860b',
+  abyss: '#080d14',         // deep mountain night
+  slate: '#0f1a24',         // card surfaces
+  frost: '#1a2a3a',        // elevated surfaces
+  rim: '#2a3f52',           // borders
+  ice: '#00d4ff',           // electric cyan accent
+  aurora: '#00ff94',        // aurora green
+  ember: '#ff6b35',         // warm CTA accent
+  snow: '#f0f4f8',          // primary text
+  mist: '#8a9ab0',          // secondary text
+  muted: '#4a5a6a',         // tertiary text
 };
 
+/* ── Typography helpers ── */
+export const textStyles = StyleSheet.create({
+  h1: {
+    color: palette.snow,
+    fontSize: 32,
+    fontWeight: '900',
+    letterSpacing: -0.5,
+    lineHeight: 38,
+  },
+  h2: {
+    color: palette.snow,
+    fontSize: 22,
+    fontWeight: '800',
+    letterSpacing: -0.3,
+    lineHeight: 28,
+  },
+  h3: {
+    color: palette.snow,
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: -0.2,
+    lineHeight: 22,
+  },
+  body: {
+    color: palette.mist,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  meta: {
+    color: palette.muted,
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '600',
+    letterSpacing: 0.3,
+    textTransform: 'uppercase',
+  },
+  display: {
+    color: palette.ice,
+    fontSize: 11,
+    fontWeight: '900',
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
+  },
+});
+
+/* ── Layout ── */
 export function Screen({ children }: PropsWithChildren) {
   const insets = useSafeAreaInsets();
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + BottomTabInset + 28 }]}>
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + BottomTabInset + 32 }]}>
         {children}
       </ScrollView>
     </SafeAreaView>
@@ -42,14 +89,31 @@ export function Header({ title, eyebrow, action }: { title: string; eyebrow?: st
   );
 }
 
+/* ── Card — frosted glass on dark ── */
 export function Card({ children }: PropsWithChildren) {
   return <View style={styles.card}>{children}</View>;
 }
 
-export function Pill({ children, tone = 'neutral' }: PropsWithChildren<{ tone?: 'neutral' | 'teal' | 'coral' | 'gold' }>) {
-  return <Text style={[styles.pill, toneStyles[tone]]}>{children}</Text>;
+/* ── Pill badges ── */
+export function Pill({
+  children,
+  tone = 'neutral',
+}: PropsWithChildren<{ tone?: 'neutral' | 'ice' | 'aurora' | 'ember' | 'teal' | 'coral' | 'gold' | 'blue' }>) {
+  return <Text style={[styles.pill, pillStyles[tone]]}>{children}</Text>;
 }
 
+const pillStyles = StyleSheet.create({
+  neutral:  { backgroundColor: palette.frost, color: palette.mist },
+  ice:      { backgroundColor: 'rgba(0,212,255,0.15)', color: palette.ice },
+  aurora:   { backgroundColor: 'rgba(0,255,148,0.12)', color: palette.aurora },
+  ember:    { backgroundColor: 'rgba(255,107,53,0.15)', color: palette.ember },
+  teal:     { backgroundColor: 'rgba(0,212,255,0.12)', color: palette.ice },
+  coral:    { backgroundColor: 'rgba(255,107,53,0.15)', color: palette.ember },
+  gold:     { backgroundColor: 'rgba(255,183,0,0.15)', color: '#ffb700' },
+  blue:     { backgroundColor: 'rgba(99,179,237,0.15)', color: '#63b3ed' },
+});
+
+/* ── Buttons ── */
 export function Button({
   label,
   onPress,
@@ -60,17 +124,41 @@ export function Button({
   variant?: 'primary' | 'secondary' | 'ghost';
 }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.button, buttonStyles[variant], pressed && styles.pressed]}>
-      <Text style={[styles.buttonText, variant !== 'primary' && styles.buttonTextSecondary]}>{label}</Text>
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.button, buttonStyles[variant], pressed && styles.pressed]}>
+      <Text style={[styles.buttonText, variant !== 'primary' && styles.buttonTextSecondary]}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
 
+const buttonStyles = StyleSheet.create({
+  primary: {
+    backgroundColor: palette.ember,
+    borderColor: palette.ember,
+  },
+  secondary: {
+    backgroundColor: palette.frost,
+    borderColor: palette.rim,
+  },
+  ghost: {
+    backgroundColor: 'transparent',
+    borderColor: palette.rim,
+  },
+});
+
+/* ── Form fields ── */
 export function Field({ label, ...props }: TextInputProps & { label: string }) {
   return (
     <View style={styles.fieldGroup}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput placeholderTextColor="#8a989f" {...props} style={[styles.input, props.multiline && styles.textArea, props.style]} />
+      <TextInput
+        placeholderTextColor={palette.muted}
+        {...props}
+        style={[styles.input, props.multiline && styles.textArea, props.style]}
+      />
     </View>
   );
 }
@@ -78,143 +166,114 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
 export function EmptyState({ title, body }: { title: string; body: string }) {
   return (
     <Card>
-      <Text style={styles.emptyTitle}>{title}</Text>
-      <Text style={styles.body}>{body}</Text>
+      <Text style={textStyles.h3}>{title}</Text>
+      <Text style={textStyles.body}>{body}</Text>
     </Card>
   );
 }
 
-export const textStyles = StyleSheet.create({
-  h2: {
-    color: palette.ink,
-    fontSize: 20,
-    fontWeight: '800',
-  },
-  h3: {
-    color: palette.ink,
-    fontSize: 16,
-    fontWeight: '800',
-  },
-  body: {
-    color: palette.muted,
-    fontSize: 14,
-    lineHeight: 20,
-  },
-  meta: {
-    color: palette.muted,
-    fontSize: 12,
-    lineHeight: 16,
-  },
-});
-
-const toneStyles = StyleSheet.create({
-  neutral: { backgroundColor: '#edf2f3', color: palette.muted },
-  teal: { backgroundColor: '#dff3f4', color: palette.teal },
-  coral: { backgroundColor: '#fae8e2', color: palette.coral },
-  gold: { backgroundColor: '#f7edd0', color: palette.gold },
-});
-
-const buttonStyles = StyleSheet.create({
-  primary: { backgroundColor: palette.teal, borderColor: palette.teal },
-  secondary: { backgroundColor: palette.frost, borderColor: palette.line },
-  ghost: { backgroundColor: 'transparent', borderColor: palette.line },
-});
-
+/* ── Style Sheet ── */
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: palette.background,
+    backgroundColor: palette.abyss,
   },
   content: {
-    gap: 16,
-    padding: 18,
+    gap: 20,
+    padding: 20,
     width: '100%',
     maxWidth: 780,
     alignSelf: 'center',
   },
   header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 12,
+    alignItems: 'flex-start',
+    flexDirection: 'column',
+    gap: 4,
     paddingTop: 8,
+    paddingBottom: 8,
   },
   eyebrow: {
-    color: palette.teal,
-    fontSize: 12,
-    fontWeight: '800',
-    letterSpacing: 0,
-    marginBottom: 3,
+    color: palette.ice,
+    fontSize: 11,
+    fontWeight: '900',
+    letterSpacing: 2,
+    textTransform: 'uppercase',
   },
   title: {
-    color: palette.ink,
-    fontSize: 30,
+    color: palette.snow,
+    fontSize: 34,
     fontWeight: '900',
-    letterSpacing: 0,
+    letterSpacing: -0.8,
+    lineHeight: 40,
   },
   card: {
-    backgroundColor: palette.surface,
-    borderColor: palette.line,
-    borderRadius: 8,
+    backgroundColor: palette.slate,
+    borderColor: palette.rim,
+    borderRadius: 16,
     borderWidth: 1,
-    gap: 12,
-    padding: 16,
+    gap: 14,
+    padding: 20,
+    // subtle inner glow
+    shadowColor: '#00d4ff',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.03,
+    shadowRadius: 20,
+    elevation: 2,
   },
   pill: {
     alignSelf: 'flex-start',
     borderRadius: 999,
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '800',
     overflow: 'hidden',
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 5,
+    letterSpacing: 0.4,
   },
   button: {
     alignItems: 'center',
-    borderRadius: 8,
+    borderRadius: 12,
     borderWidth: 1,
     justifyContent: 'center',
-    minHeight: 44,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    minHeight: 48,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
   },
   buttonText: {
     color: '#ffffff',
     fontSize: 14,
     fontWeight: '800',
+    letterSpacing: 0.3,
   },
   buttonTextSecondary: {
-    color: palette.ink,
+    color: palette.snow,
   },
   pressed: {
     opacity: 0.72,
   },
   fieldGroup: {
-    gap: 7,
+    gap: 8,
   },
   label: {
-    color: palette.ink,
-    fontSize: 13,
-    fontWeight: '800',
+    color: palette.mist,
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
   },
   input: {
-    backgroundColor: '#ffffff',
-    borderColor: palette.line,
-    borderRadius: 8,
+    backgroundColor: palette.frost,
+    borderColor: palette.rim,
+    borderRadius: 10,
     borderWidth: 1,
-    color: palette.ink,
+    color: palette.snow,
     fontSize: 15,
-    minHeight: 44,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    minHeight: 48,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
   },
   textArea: {
-    minHeight: 86,
+    minHeight: 90,
     textAlignVertical: 'top',
   },
-  emptyTitle: {
-    color: palette.ink,
-    fontSize: 16,
-    fontWeight: '800',
-  },
-  body: textStyles.body,
 });

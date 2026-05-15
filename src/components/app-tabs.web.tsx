@@ -7,7 +7,7 @@ import {
   TabListProps,
 } from 'expo-router/ui';
 import React from 'react';
-import { Pressable, View, StyleSheet } from 'react-native';
+import { Pressable, View, StyleSheet, Text } from 'react-native';
 
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
@@ -40,14 +40,12 @@ export default function AppTabs() {
 
 export function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps) {
   return (
-    <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
-      <ThemedView
-        type={isFocused ? 'backgroundSelected' : 'backgroundElement'}
-        style={styles.tabButtonView}>
-        <ThemedText type="small" themeColor={isFocused ? 'text' : 'textSecondary'}>
+    <Pressable {...props} style={({ pressed }) => [styles.pressed, pressed && styles.pressedActive]}>
+      <View style={[styles.tabButtonView, isFocused ? styles.tabButtonActive : null]}>
+        <Text style={[styles.tabButtonText, isFocused ? styles.tabButtonTextActive : null]}>
           {children}
-        </ThemedText>
-      </ThemedView>
+        </Text>
+      </View>
     </Pressable>
   );
 }
@@ -56,10 +54,7 @@ export function CustomTabList(props: TabListProps) {
   return (
     <View {...props} style={styles.tabListContainer}>
       <ThemedView type="backgroundElement" style={styles.innerContainer}>
-        <ThemedText type="smallBold" style={styles.brandText}>
-          Snow Social
-        </ThemedText>
-
+        <Text style={styles.brandText}>Snow Social</Text>
         {props.children}
       </ThemedView>
     </View>
@@ -70,30 +65,56 @@ const styles = StyleSheet.create({
   tabListContainer: {
     position: 'absolute',
     width: '100%',
-    padding: Spacing.three,
+    padding: 16,
     justifyContent: 'center',
     alignItems: 'center',
     flexDirection: 'row',
+    backgroundColor: '#080d14',
+    borderTopWidth: 1,
+    borderTopColor: '#2a3f52',
   },
   innerContainer: {
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Spacing.two,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 16,
     flexDirection: 'row',
     alignItems: 'center',
     flexGrow: 1,
-    gap: Spacing.two,
-    maxWidth: MaxContentWidth,
+    gap: 12,
+    maxWidth: 800,
+    backgroundColor: '#0f1a24',
+    borderWidth: 1,
+    borderColor: '#2a3f52',
   },
   brandText: {
     marginRight: 'auto',
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#00d4ff',
+    letterSpacing: 0.5,
   },
   pressed: {
     opacity: 0.7,
   },
+  pressedActive: {
+    opacity: 0.5,
+  },
   tabButtonView: {
-    paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.two,
-    borderRadius: Spacing.two,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: 10,
+    backgroundColor: 'transparent',
+  },
+  tabButtonActive: {
+    backgroundColor: '#00d4ff15',
+  },
+  tabButtonText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#8a9ab0',
+    letterSpacing: 0.3,
+  },
+  tabButtonTextActive: {
+    color: '#00d4ff',
   },
 });
